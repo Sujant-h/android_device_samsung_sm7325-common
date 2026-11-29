@@ -86,9 +86,21 @@ prebuilt_etc {
     soc_specific: true,
 }
 
+genrule {
+    name: "gts7fewifi_init_target",
+    srcs: ["init.target.rc"],
+    tool_files: ["filter-tablet-wlan.awk"],
+    tools: ["one-true-awk"],
+    out: ["init.target.tablet.rc"],
+    cmd: "$(location one-true-awk) -f $(location filter-tablet-wlan.awk) $(in) > $(out)",
+}
+
 prebuilt_etc {
     name: "init.target.rc",
-    src: "init.target.rc",
+    src: select(soong_config_variable("sm7325_init", "skip_late_wlan_modprobe"), {
+        true: ":gts7fewifi_init_target",
+        default: "init.target.rc",
+    }),
     sub_dir: "init/hw",
     soc_specific: true,
 }
